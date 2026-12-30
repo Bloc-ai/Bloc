@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" fill="none" stroke="#171616">
+  <path stroke-opacity=".015" d="M.5 0v120 M12.5 0v120 M24.5 0v120 M36.5 0v120 M48.5 0v120 M60.5 0v120 M72.5 0v120 M84.5 0v120 M96.5 0v120 M108.5 0v120"/>
+  <path stroke-opacity=".015" d="M0 .5h120 M0 12.5h120 M0 24.5h120 M0 36.5h120 M0 48.5h120 M0 60.5h120 M0 72.5h120 M0 84.5h120 M0 96.5h120 M0 108.5h120"/>
+  <path stroke-opacity=".04" d="M.5 0v120 M0 .5h120"/>
+</svg>

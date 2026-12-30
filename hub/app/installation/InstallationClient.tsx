@@ -77,7 +77,7 @@ export default function InstallationClient() {
           Installation & Setup
         </h1>
         <p className="text-zinc-500 dark:text-zinc-400 font-switzer font-medium text-sm md:text-base max-w-3xl leading-relaxed">
-          Install the Bloc CLI to manage resources, scan local GPU bounds, and run optimized model configurations locally in one command.
+          Install the Bloc V1 CLI to check your hardware and run local models. Bloc v2 is still in development.
         </p>
       </div>
 
@@ -114,7 +114,17 @@ export default function InstallationClient() {
           ))}
         </div>
 
-        {/* Installation Instructions for Active OS */}
+        <noscript>
+          {(["linux", "windows"] as OS[]).map(os => (
+            <section key={os} className="mb-6">
+              <h2 className="uppercase">{os}</h2>
+              {installCommands[os].map(item => (
+                <p key={item.cmd} className="break-all my-3">{item.label} <code>{item.cmd}</code></p>
+              ))}
+            </section>
+          ))}
+          <h2>macOS</h2>
+        </noscript>
         <div className="space-y-6">
           {installCommands[activeOS].map((item, idx) => (
             <div key={idx} className="space-y-2">

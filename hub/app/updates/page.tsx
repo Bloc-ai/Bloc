@@ -1,12 +1,10 @@
+import { pageMetadata, Schema, absolute } from "@/lib/site";
 import { Metadata } from "next";
 import { Activity, Terminal, Rocket, Shield, GitCommit, LucideIcon } from "lucide-react";
 import fs from "fs";
 import path from "path";
 
-export const metadata: Metadata = {
-  title: "Updates - Bloc",
-  description: "Changelog and release notes for the Bloc AI platform.",
-};
+export const metadata: Metadata = pageMetadata("/updates", "Release notes | Bloc", "Read the Bloc changelog for CLI releases, features and fixes.");
 
 type BulletPoint = {
   text: string;
@@ -127,12 +125,14 @@ export default function UpdatesPage() {
 
   return (
     <div className="min-h-screen pt-24 pb-20 px-4 md:px-8 max-w-4xl mx-auto">
+      <Schema data={{ "@type": "CollectionPage", name: "Bloc release notes",
+        url: absolute("/updates"), description: metadata.description }} />
       <div className="mb-16">
         <h1 className="text-4xl md:text-5xl font-medium tracking-tight font-switzer text-black dark:text-white mb-4">
           Changelog
         </h1>
         <p className="text-zinc-500 dark:text-zinc-400 font-mono text-sm max-w-xl">
-          Track our rapid iteration. We ship updates constantly to bring you the best local AI developer experience.
+          Release history for the Bloc V1 CLI. Bloc v2 is in development.
         </p>
       </div>
 

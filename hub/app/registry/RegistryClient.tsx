@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo } from "react";
+import { Suspense, useState, useEffect, useRef, useMemo } from "react";
 import ShortcutButton from "@/components/ShortcutButton";
 import Link from "next/link";
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Download, Star } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
@@ -42,14 +42,19 @@ function getModelBrand(baseModel: string) {
   return "Other";
 }
 
+// Only URL synchronization needs the browser. Keep the cards in static HTML.
+function RegistryQuery({ onQuery }: { onQuery: (q: string) => void }) {
+  const query = useSearchParams().get("q") ?? "";
+  useEffect(() => onQuery(query), [query, onQuery]);
+  return null;
+}
+
 interface RegistryClientProps {
   initialRecipes: Recipe[];
 }
 
 export default function RegistryClient({ initialRecipes }: RegistryClientProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const pathname = usePathname();
   const { user } = useAuth();
 
   // Starred Recipes State
@@ -136,8 +141,8 @@ export default function RegistryClient({ initialRecipes }: RegistryClientProps) 
   };
 
   // Filter States
-  const [searchQuery, setSearchQuery] = useState(searchParams?.get("q") || "");
-  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchParams?.get("q") || "");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -146,18 +151,13 @@ export default function RegistryClient({ initialRecipes }: RegistryClientProps) 
     return () => clearTimeout(handler);
   }, [searchQuery]);
 
-  useEffect(() => {
-    const currentQ = searchParams?.get("q") || "";
-    if (debouncedSearchQuery !== currentQ) {
-      const params = new URLSearchParams(searchParams?.toString() || "");
-      if (debouncedSearchQuery) {
-        params.set("q", debouncedSearchQuery);
-      } else {
-        params.delete("q");
-      }
-      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-    }
-  }, [debouncedSearchQuery, pathname, router, searchParams]);
+  function updateSearch(value: string) {
+    setSearchQuery(value);
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set("q", value);
+    else url.searchParams.delete("q");
+    window.history.replaceState(null, "", url);
+  }
 
   const [selectedVram, setSelectedVram] = useState<string[]>([]);
   const [selectedPlatform, setSelectedPlatform] = useState<string[]>([]);
@@ -300,13 +300,14 @@ export default function RegistryClient({ initialRecipes }: RegistryClientProps) 
   return (
     <div className="max-w-6xl w-full mx-auto px-6 py-12">
       
+      <Suspense fallback={null}><RegistryQuery onQuery={setSearchQuery} /></Suspense>
       {/* Title */}
       <div className="w-full text-left mt-12 mb-16">
         <h1 className="text-4xl md:text-5xl font-medium tracking-tight font-switzer text-black dark:text-white mb-6">
           <HighlightTitle>Model Registry</HighlightTitle>
         </h1>
         <p className="text-zinc-500 dark:text-zinc-400 font-switzer font-medium text-sm md:text-base max-w-2xl leading-relaxed">
-          Discover, configure, and pull optimized local AI recipes submitted by the community. Run them instantly on your hardware.
+          Browse community recipes for running local models with the Bloc V1 CLI.
         </p>
       </div>
 
@@ -433,9 +434,9 @@ export default function RegistryClient({ initialRecipes }: RegistryClientProps) 
                 <input
                   type="text"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => updateSearch(e.target.value)}
                   placeholder="Search models, quantizations, creators..."
-                  className="w-full bg-transparent border-none outline-none font-mono text-xs text-black dark:text-white placeholder-black/40 dark:placeholder-white/40 leading-none h-full"
+                  className="w-full bg-transparent border-none outline-none font-mono text-[16px] md:text-xs text-black dark:text-white placeholder-black/40 dark:placeholder-white/40 leading-none h-full"
                 />
               </div>
             </div>
@@ -649,13 +650,14 @@ export default function RegistryClient({ initialRecipes }: RegistryClientProps) 
                           </div>
                           <h2 className="text-xl font-semibold tracking-tight font-switzer text-black dark:text-white">
                             <Link 
-                              href={`/users/${recipe.creator}`} 
+                              prefetch={false} href={`/users/${recipe.creator}`}
                               onClick={(e) => e.stopPropagation()} 
                               className="text-black dark:text-white hover:text-blue-600 dark:hover:text-blue-400 underline decoration-dotted transition-colors"
                             >
                               {recipe.creator}
                             </Link>
-                            /<span className="text-blue-600 dark:text-blue-400">{recipe.name}</span>
+                            /<Link href={`/recipes/${recipe.id}`} prefetch={false} onClick={e => e.stopPropagation()}
+                              className="text-blue-600 dark:text-blue-400 hover:underline">{recipe.name}</Link>
                           </h2>
                         </div>
 

@@ -1,3 +1,5 @@
+import { pageMetadata } from "@/lib/site";
+import { safeJsonLd } from "@/lib/safe-json";
 import { registryRecipes, Recipe } from "@/lib/registry-data";
 import { getSupabaseAnon } from "@/lib/supabase-server";
 import UserProfileClient from "./UserProfileClient";
@@ -237,13 +239,11 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const usernameKey = username.toLowerCase();
   
   const profile = await getDbProfile(usernameKey);
+  if (!profile) return { title: "Bloc V1 contributor", robots: { index: false } };
   const displayName = profile?.display_name || username;
   const bio = profile?.bio || "Local AI developer and registry contributor.";
   
-  return {
-    title: `@${username} (${displayName}) - Bloc Hub`,
-    description: bio,
-  };
+  return pageMetadata("/users/" + encodeURIComponent(usernameKey), `@${username} (${displayName}) | Bloc V1`, bio);
 }
 
 export default async function UserProfilePage(props: PageProps) {
@@ -340,7 +340,7 @@ export default async function UserProfilePage(props: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <UserProfileClient
         usernameKey={usernameKey}

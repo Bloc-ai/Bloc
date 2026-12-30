@@ -1,5 +1,12 @@
+import { pageMetadata, Schema, absolute } from "@/lib/site";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { blogSource } from "@/lib/source";
+
+const title = "Bloc Blog";
+const description = "Notes on building and running private AI services on hardware you control.";
+
+export const metadata: Metadata = pageMetadata("/blog", title, description);
 
 function BlogHighlight({ children }: { children: React.ReactNode }) {
   return (
@@ -16,18 +23,20 @@ function BlogHighlight({ children }: { children: React.ReactNode }) {
 }
 
 export default function BlogIndex() {
-  const posts = [...blogSource.getPages()].sort(
+  const posts = blogSource.getPages().filter(post => !post.data.draft).sort(
     (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
   );
 
   return (
-    <div className="max-w-6xl w-full mx-auto px-6 py-12">
+    <div className="max-w-4xl w-full mx-auto px-6 py-12">
       
-      {/* Header Section */}
+      <Schema data={{ "@type": "Blog", name: title, description, url: absolute("/blog"),
+        blogPost: posts.map(post => ({ "@type": "BlogPosting", headline: post.data.title, url: absolute(post.url) })) }} />
       <div className="w-full text-left mt-12 mb-16">
         <h1 className="text-4xl md:text-5xl font-medium tracking-tight font-switzer text-black dark:text-white mb-0">
-          <BlogHighlight>Bloc Hub Blog</BlogHighlight>
+          <BlogHighlight>Bloc Blog</BlogHighlight>
         </h1>
+        <p className="mt-5 font-switzer text-lg text-zinc-700 dark:text-zinc-300">{description}</p>
       </div>
 
       {/* Blog Feed Grid */}
@@ -36,11 +45,12 @@ export default function BlogIndex() {
           <p className="font-mono text-xs text-zinc-400 dark:text-zinc-500">No blog posts found. Check back soon!</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
+        <div className="grid grid-cols-1 gap-6 w-full">
           {posts.map((post) => {
             const formattedDate = new Date(post.data.date).toLocaleDateString("en-US", {
               year: "numeric",
               month: "short",
+              timeZone: "UTC",
               day: "numeric",
             });
 
@@ -83,20 +93,23 @@ export default function BlogIndex() {
                 {/* Content */}
                 <div>
                   <div className="flex items-center gap-2 mb-3">
-                    <span className="font-mono text-[9px] text-zinc-400 dark:text-zinc-600">
+                    <span className="font-mono text-xs text-zinc-600 dark:text-zinc-400">
                       {formattedDate}
                     </span>
                   </div>
                   
-                  <h2 className="text-xl font-semibold tracking-tight font-switzer text-black dark:text-white mb-0 leading-snug">
+                  <h2 className="text-2xl md:text-3xl font-semibold tracking-tight font-switzer text-black dark:text-white mb-0 leading-snug">
                     {post.data.title}
                   </h2>
+                  <p className="font-switzer mt-3 max-w-2xl text-base md:text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">
+                    {post.data.description}
+                  </p>
                 </div>
 
-                <div className="flex items-center justify-between mt-6 border-t border-zinc-200 dark:border-zinc-800/80 pt-4 font-mono text-[10px] text-zinc-400 dark:text-zinc-500 group-hover:text-black dark:group-hover:text-white transition-colors">
+                <div className="flex items-center justify-between mt-6 border-t border-zinc-200 dark:border-zinc-800/80 pt-4 font-mono text-xs text-zinc-600 dark:text-zinc-400 group-hover:text-black dark:group-hover:text-white transition-colors">
                   <span>By {post.data.authors.join(", ")}</span>
                   <span className="flex items-center gap-1">
-                    Read Post 
+                    Read post
                     <svg width="8" height="8" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg" className="transform group-hover:translate-x-0.5 transition-transform">
                       <path d="M1 9L9 1M9 1H1M9 1V9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>

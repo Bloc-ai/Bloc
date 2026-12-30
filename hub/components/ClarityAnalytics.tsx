@@ -5,14 +5,15 @@ import Script from "next/script";
 export default function ClarityAnalytics() {
   const projectId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID;
 
-  if (!projectId) {
+  // Only allow a plain alphanumeric project id — it is interpolated into inline JS.
+  if (!projectId || !/^[a-z0-9]{6,20}$/i.test(projectId)) {
     return null;
   }
 
   return (
     <Script
       id="microsoft-clarity"
-      strategy="afterInteractive"
+      strategy="lazyOnload"
       dangerouslySetInnerHTML={{
         __html: `
           (function(c,l,a,r,i,t,y){

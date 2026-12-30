@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { pageMetadata, Schema, absolute } from "@/lib/site";
 import { registryRecipes, Recipe } from "@/lib/registry-data";
 import { getSupabaseAnon } from "@/lib/supabase-server";
 import RegistryClient from "./RegistryClient";
@@ -6,10 +6,7 @@ import type { Metadata } from "next";
 
 export const revalidate = 60; // Revalidate registry cache every 60 seconds
 
-export const metadata: Metadata = {
-  title: "Model Registry - Bloc Hub",
-  description: "Discover, configure, and pull optimized local AI model recipes submitted by the community. Run them instantly on your local hardware.",
-};
+export const metadata: Metadata = pageMetadata("/registry", "Model registry | Bloc V1", "Browse community recipes for running local AI models with the Bloc V1 CLI.");
 
 async function getDbRecipes(): Promise<Recipe[]> {
   const supabase = getSupabaseAnon();
@@ -64,8 +61,10 @@ export default async function RegistryPage() {
   ];
 
   return (
-    <Suspense fallback={<div className="p-12 text-center text-sm font-mono text-zinc-500">Loading Registry...</div>}>
+    <>
+      <Schema data={{ "@type": "CollectionPage", name: "Bloc V1 model registry",
+        url: absolute("/registry"), description: metadata.description }} />
       <RegistryClient initialRecipes={allRecipes} />
-    </Suspense>
+    </>
   );
 }

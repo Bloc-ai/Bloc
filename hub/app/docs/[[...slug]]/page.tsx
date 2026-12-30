@@ -1,3 +1,4 @@
+import { pageMetadata, Schema, absolute } from "@/lib/site";
 import { source } from "@/lib/source";
 import { DocsPage, DocsBody, DocsDescription, DocsTitle } from "fumadocs-ui/page";
 import { notFound } from "next/navigation";
@@ -14,6 +15,8 @@ export default async function Page(props: {
 
   return (
     <DocsPage toc={page.data.toc} full={page.data.full}>
+      <Schema data={{ "@type": "TechArticle", headline: page.data.title,
+        description: page.data.description, url: absolute(page.url), about: "Bloc V1 CLI" }} />
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
       <DocsBody>
@@ -34,8 +37,5 @@ export async function generateMetadata(props: {
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
-  return {
-    title: page.data.title,
-    description: page.data.description,
-  };
+  return pageMetadata(page.url, page.data.title + " | Bloc V1 docs", page.data.description ?? "Bloc V1 CLI documentation.");
 }

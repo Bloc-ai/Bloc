@@ -1,3 +1,5 @@
+import { pageMetadata } from "@/lib/site";
+import { safeJsonLd } from "@/lib/safe-json";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -265,7 +267,7 @@ export default async function RecipeDetailPage(props: PageProps) {
     <div className="max-w-4xl w-full mx-auto px-6 py-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       
       {/* Back to Registry */}
@@ -450,8 +452,6 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     return { title: "Recipe Not Found" };
   }
 
-  return {
-    title: `${recipe.creator}/${recipe.name} Local AI Recipe - Bloc Hub`,
-    description: `Run ${recipe.name} locally in one command. Optimized ${recipe.quantization} configuration for ${recipe.hardware.minVram} VRAM systems.`,
-  };
+  return pageMetadata("/recipes/" + encodeURIComponent(recipe.creator) + "/" + encodeURIComponent(recipe.name),
+    `${recipe.creator}/${recipe.name} | Bloc V1 recipe`, recipe.description || `Run ${recipe.name} with the Bloc V1 CLI.`);
 }

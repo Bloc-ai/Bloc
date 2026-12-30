@@ -7,7 +7,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useSearchContext } from "fumadocs-ui/contexts/search";
 import { Search, User, Cpu, BookOpen, CornerDownRight, Command } from "lucide-react";
-import { supabase } from "@/lib/supabase";
 
 export function ArrowIcon() {
   return (
@@ -52,7 +51,7 @@ export function CTAButton({
     </div>
   );
 
-  const styles = `group relative flex items-center justify-center transition-all duration-300 overflow-hidden pointer-events-auto bg-[#2563EB] text-white font-mono font-bold uppercase tracking-wider ${
+  const styles = `group relative flex items-center justify-center transition-all duration-300 overflow-hidden pointer-events-auto bg-[#2563EB] text-white font-mono font-bold tracking-wider ${
     isLarge 
       ? "h-12 px-8 text-[13px] rounded-[14px]" 
       : "h-7 px-4 text-[10px] rounded-md hover:opacity-90"
@@ -60,7 +59,7 @@ export function CTAButton({
 
   if (href) {
     return (
-      <Link href={href} className={styles}>
+      <Link prefetch={false} href={href} className={styles}>
         {content}
       </Link>
     );
@@ -128,9 +127,9 @@ export default function Navbar() {
   // Load recipes and profiles from database when either search mode is active
   useEffect(() => {
     if (!isSearchOpen && !isNavbarSearchOpen) return;
-    if (!supabase) return;
 
     async function loadSearchData() {
+      const { supabase } = await import("@/lib/supabase");
       if (!supabase) return;
       try {
         const { data: recs } = await supabase
@@ -364,16 +363,16 @@ export default function Navbar() {
   const navItems = useMemo(() => {
     return user
       ? [
-          { label: "Registry", href: "/registry" },
+          { label: "The Project", href: "/project" },
           { label: "Feed", href: "/feed" },
-          { label: "Docs", href: "/docs" },
+          { label: "Version-1", href: "/docs" },
           { label: "Submit", href: "/registry/submit" },
         ]
       : [
-          { label: "Registry", href: "/registry" },
+          { label: "The Project", href: "/project" },
           { label: "Installation", href: "/installation" },
           { label: "Updates", href: "/updates" },
-          { label: "Docs", href: "/docs" },
+          { label: "Version-1", href: "/docs" },
           { label: "Blog", href: "/blog" },
         ];
   }, [user]);
@@ -382,7 +381,7 @@ export default function Navbar() {
     return (
       <nav 
         style={{ top: "var(--banner-height, 0px)" }}
-        className="fixed left-0 right-0 h-12 z-50 bg-[#f6f6f3]/95 dark:bg-[#171616]/95 border-b border-zinc-200 dark:border-zinc-800 backdrop-blur-md pointer-events-auto select-none flex items-center px-4 md:px-6 justify-between gap-4 transition-all duration-300 ease-in-out"
+        className="fixed left-0 right-0 h-12 z-50 bg-[#f6f6f3]/95 dark:bg-[#171616]/95 border-b border-zinc-200 dark:border-zinc-800 pointer-events-auto select-none flex items-center px-4 md:px-6 justify-between gap-4"
       >
         {/* Brand */}
         <div className="flex items-center px-3 md:px-4 h-7 bg-[#2563EB] rounded-md shrink-0 shadow-sm">
@@ -428,7 +427,7 @@ export default function Navbar() {
               </button>
 
               {isDropdownOpen && (
-                <div className="absolute top-9 right-0 w-48 bg-[#f6f6f3]/95 dark:bg-[#171616]/95 border border-zinc-300 dark:border-zinc-800 text-black dark:text-white font-mono rounded-lg p-1 shadow-2xl backdrop-blur-xl z-50 select-none">
+                <div className="absolute top-9 right-0 w-48 bg-[#f6f6f3]/95 dark:bg-[#171616]/95 border border-zinc-300 dark:border-zinc-800 text-black dark:text-white font-mono rounded-lg p-1 shadow-2xl z-50 select-none">
                   {/* SVG Corner L-Brackets */}
                   <svg viewBox="0 0 12 12" className="absolute -top-[1px] -left-[1px] w-2.5 h-2.5 fill-black dark:fill-white pointer-events-none">
                     <path d="M 0,12 L 0,0 L 12,0 L 12,1 L 4,1 Q 1,1 1,4 L 1,12 Z" />
@@ -480,7 +479,7 @@ export default function Navbar() {
               )}
             </div>
           ) : (
-            <CTAButton label="get started" href="/login" variant="small" className="shrink-0" />
+            <CTAButton label="Get started" href="/login" variant="small" className="shrink-0" />
           )}
         </div>
       </nav>
@@ -490,7 +489,7 @@ export default function Navbar() {
   return (
     <nav 
       style={{ top: "var(--banner-height, 0px)" }}
-      className="fixed left-0 right-0 z-50 flex flex-col px-4 pt-2 gap-1 pointer-events-none transition-all duration-300 ease-in-out"
+      className="fixed left-0 right-0 z-50 flex flex-col px-4 pt-2 gap-1 pointer-events-none"
     >
       <div className="max-w-7xl w-full mx-auto hidden md:flex items-center h-10 gap-1 pointer-events-auto px-4 border-x border-transparent">
         <div className="flex items-center px-4 h-7 bg-[#2563EB] rounded-md shrink-0 shadow-sm">
@@ -520,7 +519,7 @@ export default function Navbar() {
             {/* Submit Link ONLY for Docs Layout */}
             <Link
               href="/registry/submit"
-              className="flex items-center flex-1 max-w-[120px] h-7 px-4 backdrop-blur-md border border-black/5 dark:border-white/5 bg-black/5 dark:bg-white/10 text-black/70 dark:text-white/80 rounded-md text-[10px] font-mono font-medium transition-all duration-300 group hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black"
+              className="flex items-center flex-1 max-w-[120px] h-7 px-4 border border-black/5 dark:border-white/5 bg-black/5 dark:bg-white/10 text-black/70 dark:text-white/80 rounded-md text-[10px] font-mono font-medium transition-all duration-300 group hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black"
             >
               <span className="flex-1 text-left truncate">Submit</span>
             </Link>
@@ -535,7 +534,7 @@ export default function Navbar() {
                 </svg>
                 <input
                   type="text"
-                  placeholder="Search models, recipes, users..."
+                  placeholder="Search Bloc..."
                   value={navbarSearchQuery}
                   onChange={(e) => {
                     setNavbarSearchQuery(e.target.value);
@@ -551,7 +550,7 @@ export default function Navbar() {
 
               {/* Inline Dropdown Panel */}
               {isNavbarSearchOpen && (
-                <div className="absolute top-8 left-0 w-full min-w-[320px] max-w-[450px] bg-[#f6f6f3]/95 dark:bg-[#121212]/95 border border-zinc-300 dark:border-zinc-800 rounded-md shadow-2xl z-50 overflow-hidden flex flex-col font-mono max-h-[380px] backdrop-blur-xl">
+                <div className="absolute top-8 left-0 w-full min-w-[320px] max-w-[450px] bg-[#f6f6f3]/95 dark:bg-[#121212]/95 border border-zinc-300 dark:border-zinc-800 rounded-md shadow-2xl z-50 overflow-hidden flex flex-col font-mono max-h-[380px]">
                   {/* SVG Corner L-Brackets for premium brutalist look */}
                   <svg viewBox="0 0 12 12" className="absolute -top-[1px] -left-[1px] w-2 h-2 fill-black dark:fill-white pointer-events-none">
                     <path d="M 0,12 L 0,0 L 12,0 L 12,1 L 4,1 Q 1,1 1,4 L 1,12 Z" />
@@ -675,12 +674,12 @@ export default function Navbar() {
             </div>
 
             {navItems.map((item, i) => {
-              const commonClasses = "flex items-center flex-1 max-w-[120px] h-7 px-4 backdrop-blur-md border border-black/5 dark:border-white/5 bg-black/5 dark:bg-white/10 text-black/70 dark:text-white/80 rounded-md text-[10px] font-mono font-medium transition-all duration-300";
+              const commonClasses = "flex items-center flex-1 max-w-[120px] h-7 px-4 border border-black/5 dark:border-white/5 bg-black/5 dark:bg-white/10 text-black/70 dark:text-white/80 rounded-md text-[10px] font-mono font-medium transition-colors duration-200";
               
               return (
                 <Link
                   key={`nav-item-${item.label}-${i}`}
-                  href={item.href}
+                  prefetch={false} href={item.href}
                   className={`${commonClasses} group hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black`}
                 >
                   <span className="flex-1 text-left truncate">{item.label}</span>
@@ -707,7 +706,7 @@ export default function Navbar() {
             </button>
 
             {isDropdownOpen && (
-              <div className="absolute top-9 right-0 w-48 bg-[#f6f6f3]/95 dark:bg-[#171616]/95 border border-zinc-300 dark:border-zinc-800 text-black dark:text-white font-mono rounded-lg p-1 shadow-2xl backdrop-blur-xl z-50 select-none">
+              <div className="absolute top-9 right-0 w-48 bg-[#f6f6f3]/95 dark:bg-[#171616]/95 border border-zinc-300 dark:border-zinc-800 text-black dark:text-white font-mono rounded-lg p-1 shadow-2xl z-50 select-none">
                 {/* SVG Corner L-Brackets for premium brutalist look */}
                 <svg viewBox="0 0 12 12" className="absolute -top-[1px] -left-[1px] w-2.5 h-2.5 fill-black dark:fill-white pointer-events-none">
                   <path d="M 0,12 L 0,0 L 12,0 L 12,1 L 4,1 Q 1,1 1,4 L 1,12 Z" />
@@ -759,7 +758,7 @@ export default function Navbar() {
             )}
           </div>
         ) : (
-          <CTAButton label="get started" href="/login" variant="small" className="shrink-0 pointer-events-auto" />
+          <CTAButton label="Get started" href="/login" variant="small" className="shrink-0 pointer-events-auto" />
         )}
       </div>
 
@@ -778,7 +777,7 @@ export default function Navbar() {
           </div>
         </button>
 
-        <div className={`flex flex-col gap-1 transition-all duration-300 overflow-hidden ${
+        <div className={`flex flex-col gap-1 transition-[max-height,opacity] duration-200 motion-reduce:transition-none overflow-hidden ${
           isMenuOpen 
             ? 'max-h-[500px] mt-1 p-2 bg-[#f6f6f3] dark:bg-[#171616] border border-zinc-300 dark:border-zinc-800 rounded-md shadow-lg' 
             : 'max-h-0 border-transparent'
@@ -845,7 +844,7 @@ export default function Navbar() {
                   </button>
                 </div>
               ) : (
-                <CTAButton label="get started" href="/login" className="w-full mt-1 pointer-events-auto" variant="small" />
+                <CTAButton label="Get started" href="/login" className="w-full mt-1 pointer-events-auto" variant="small" />
               )}
             </>
           ) : (
@@ -862,7 +861,7 @@ export default function Navbar() {
                   <svg width="10" height="10" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" className="mr-2 opacity-60">
                     <path d="M14.5 14.5L10.5 10.5M12.5 6.5C12.5 9.81371 9.81371 12.5 6.5 12.5C3.18629 12.5 0.5 9.81371 0.5 6.5C0.5 3.18629 3.18629 0.5 6.5 0.5C9.81371 0.5 12.5 3.18629 12.5 6.5Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
-                  <span>Search registry...</span>
+                  <span>Search Bloc...</span>
                 </span>
               </button>
 
@@ -876,12 +875,12 @@ export default function Navbar() {
               </Link>
 
               {navItems.map((item, i) => {
-                const commonClasses = "flex items-center h-7 px-3 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-md text-[10px] font-mono font-medium text-black/70 dark:text-white/80 transition-all duration-200";
+                const commonClasses = "flex items-center h-7 px-3 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-md text-[10px] font-mono font-medium text-black/70 dark:text-white/80 transition-colors duration-200";
 
                 return (
                   <Link
                     key={`nav-item-mob-${item.label}-${i}`}
-                    href={item.href}
+                    prefetch={false} href={item.href}
                     onClick={() => setIsMenuOpen(false)}
                     className={`${commonClasses} hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black`}
                   >
@@ -930,7 +929,7 @@ export default function Navbar() {
                   </button>
                 </div>
               ) : (
-                <CTAButton label="get started" href="/login" className="w-full mt-1 pointer-events-auto" variant="small" />
+                <CTAButton label="Get started" href="/login" className="w-full mt-1 pointer-events-auto" variant="small" />
               )}
             </>
           )}
@@ -940,11 +939,11 @@ export default function Navbar() {
       {/* Global Search Dialog Modal */}
       {isSearchOpen && (
         <div 
-          className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm z-[9999] flex items-start justify-center pt-12 sm:pt-24 px-4 pointer-events-auto"
+          className="fixed inset-0 bg-black/60 dark:bg-black/80 z-[9999] flex items-start justify-center pt-12 sm:pt-24 px-4 pointer-events-auto"
           onClick={() => setIsSearchOpen(false)}
         >
           <div 
-            className="relative w-full max-w-lg bg-[#f6f6f3] dark:bg-[#121212] border border-zinc-300 dark:border-zinc-800 rounded-lg shadow-2xl flex flex-col overflow-hidden max-h-[85vh] sm:max-h-[520px]"
+            className="relative w-full max-w-lg bg-[#f6f6f3] dark:bg-[#121212] border border-zinc-300 dark:border-zinc-800 rounded-lg shadow-2xl flex flex-col overflow-hidden max-h-[85dvh] sm:max-h-[520px]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* L-Brackets for premium brutalist look */}
@@ -967,10 +966,10 @@ export default function Navbar() {
               <input 
                 autoFocus
                 type="text"
-                placeholder="Search models, recipes, users..."
+                placeholder="Search Bloc..."
                 value={globalSearchQuery}
                 onChange={(e) => setGlobalSearchQuery(e.target.value)}
-                className="flex-grow bg-transparent border-none outline-none font-mono text-xs md:text-sm text-black dark:text-white placeholder-zinc-400"
+                className="flex-grow bg-transparent border-none outline-none min-w-0 font-mono text-[16px] md:text-sm text-black dark:text-white placeholder-zinc-400"
               />
               <button 
                 onClick={() => setIsSearchOpen(false)}
@@ -981,7 +980,7 @@ export default function Navbar() {
             </div>
 
             {/* Results box */}
-            <div className="flex-grow overflow-y-auto p-2 flex flex-col gap-1 max-h-[380px]">
+            <div className="flex-grow overflow-y-auto overscroll-contain p-2 flex flex-col gap-1 max-h-[380px]">
               {flatItems.length === 0 ? (
                 <div className="py-12 text-center font-mono text-[11px] text-zinc-400">
                   No results found for "{globalSearchQuery}"

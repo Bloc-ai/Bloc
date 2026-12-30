@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { useEffect, useRef } from "react";
+import Link from "next/link";
 
 interface ShortcutButtonProps {
   text: string;
@@ -20,8 +20,7 @@ export default function ShortcutButton({
   variant = "black",
   className = "",
 }: ShortcutButtonProps) {
-  const router = useRouter();
-  const [isPressed, setIsPressed] = useState(false);
+  const link = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -37,9 +36,11 @@ export default function ShortcutButton({
         return;
       }
 
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
       if (e.key.toLowerCase() === shortcutKey.toLowerCase()) {
         e.preventDefault();
-        triggerClick();
+        if (onClick) onClick();
+        else link.current?.click();
       }
     };
 
@@ -49,29 +50,11 @@ export default function ShortcutButton({
     };
   }, [shortcutKey, href, onClick]);
 
-  const triggerClick = () => {
-    setIsPressed(true);
-    
-    // Brief delay to animate the "pressed" state before executing action
-    setTimeout(() => {
-      setIsPressed(false);
-      if (onClick) {
-        onClick();
-      } else if (href) {
-        if (href.startsWith("http")) {
-          window.location.href = href;
-        } else {
-          router.push(href);
-        }
-      }
-    }, 150);
-  };
-
   // Base styling and color profiles matching the user's design reference (no rounded corners, tighter padding, relative group for hover brackets)
   const baseStyles = "group relative inline-flex items-center justify-center gap-2 font-switzer font-medium text-sm rounded-none border transition-all duration-150 cursor-pointer select-none px-2.5 py-1";
   
   // Active/pressed scale and shadow overrides
-  const pressedStyles = isPressed ? "scale-[0.96] brightness-90" : "hover:scale-[1.01] hover:brightness-105 active:scale-[0.96]";
+  const pressedStyles = "hover:scale-[1.01] hover:brightness-105 active:scale-[0.96]";
 
   const variantStyles = {
     black: "bg-[#1e1e1d] hover:bg-[#2c2c2b] text-white border-[#2c2c2b]",
@@ -85,11 +68,9 @@ export default function ShortcutButton({
     primary: "bg-[#1d4ed8] text-blue-200 border-[rgba(255,255,255,0.15)]"
   };
 
-  return (
-    <button
-      onClick={triggerClick}
-      className={`${baseStyles} ${pressedStyles} ${variantStyles[variant]} ${className}`}
-    >
+  const styles = `${baseStyles} ${pressedStyles} ${variantStyles[variant]} ${className}`;
+  const content = (
+    <>
       {/* Corner L-brackets appearing on hover */}
       {/* Top-Left */}
       <svg 
@@ -124,6 +105,10 @@ export default function ShortcutButton({
       <span className={`inline-flex items-center justify-center w-[18px] h-[18px] text-[10px] font-switzer font-medium rounded-none border uppercase ${badgeStyles[variant]}`}>
         {shortcutKey}
       </span>
-    </button>
+    </>
   );
+
+  return href && !onClick
+    ? <Link ref={link} className={styles} prefetch={false} href={href}>{content}</Link>
+    : <button type="button" className={styles} onClick={onClick}>{content}</button>;
 }

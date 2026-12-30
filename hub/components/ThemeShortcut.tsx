@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
 
 if (typeof window !== "undefined" && process.env.NODE_ENV === "development") {
   const origError = console.error;
-  console.error = (...args: any[]) => {
+  console.error = (...args: unknown[]) => {
     if (
       typeof args[0] === "string" &&
       args[0].includes("Encountered a script tag")
@@ -20,10 +20,6 @@ export default function ThemeShortcut() {
   const { theme, resolvedTheme, setTheme } = useTheme();
   // H5 Fix: cache Audio instance in a ref — not re-created on every keypress
   const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  useEffect(() => {
-    audioRef.current = new Audio("/images/switch-sound.mp3");
-  }, []);
 
   // H8 Fix: use stable refs for theme values so the keydown listener
   // doesn't need to be re-registered on every theme change
@@ -51,6 +47,7 @@ export default function ThemeShortcut() {
         const currentTheme = resolvedThemeRef.current || themeRef.current;
         setTheme(currentTheme === "dark" ? "light" : "dark");
         // Play cached audio — reset to start so rapid keypresses replay cleanly
+        audioRef.current ??= new Audio("/images/switch-sound.mp3");
         if (audioRef.current) {
           audioRef.current.currentTime = 0;
           audioRef.current.play().catch(() => {});

@@ -1,57 +1,48 @@
 ---
-title: The Missing Layer in Local AI - Why We Built Bloc
-description: Local model runners are too monolithic and hide compilation and execution details. Bloc offers an engine-agnostic recipe layer for llama.cpp and vLLM.
-date: 2026-05-31
+title: Why we’re rebuilding Bloc
+description: Getting a model running is the first step. What happens when twenty people share it and one of them submits a thousand documents?
+published: 2026-05-31
+date: 2026-12-30
 authors: ["Arnav Gautam"]
-tag: Systems
+tag: Project
 ---
 
-The landscape of local large language models is growing at an incredible pace. Almost daily, researchers publish new, highly capable open-source models that rival proprietary APIs. However, as the ecosystem expands, a major gap has emerged between having access to raw model weights and actually running them efficiently. 
+When I started Bloc, I wanted to make a working local AI setup easy to share. If you’d spent a weekend getting a model to run well on your GPU, someone with a similar machine should have been able to pick up your recipe and run it in one command.
 
-Local AI users and researchers currently lack a standard, reliable way to share the precise configurations needed to make these models run practically. 
+That was the idea behind V1. It left a question unanswered. Once the model is running, who keeps it usable for everyone else?
 
-Many developers and teams find themselves running models like Qwen3 using default recommended setups that are highly sub-optimal. They often rely on monolithic, high-level wrappers like Ollama when they actually need the raw performance, low latency, and granular control of engines like llama.cpp and vLLM. 
+Imagine a lab with twenty people and one GPU server. At 9 a.m., a researcher asks a question about a paper and gets an answer in seconds. At 9:05, a colleague starts processing a thousand documents. The next question sits in a queue for minutes.
 
-Because there is no unified way to package and distribute optimized configurations, every developer is forced to reinvent the wheel. 
+Both researchers are doing exactly what the lab bought the server for.
 
-### The Configuration Mess
+## What it takes to keep a lab running
 
-Right now, sharing an optimized local AI setup is a fragmented, manual process. If a model optimizer or researcher discovers a way to run a 30B parameter model efficiently on a consumer GPU, they have to share that knowledge through text blocks in blog posts, raw scripts on GitHub, or undocumented README files. 
+A [researcher who runs a shared AI service](https://www.reddit.com/r/LocalLLaMA/comments/1sf57nh/serving_1b_tokensday_locally_in_my_research_lab/) described how their lab set it up. They ran two copies of the same model on one machine, each with its own GPU and vLLM container. LiteLLM handled routing, API keys and priorities. PostgreSQL tracked usage. Prometheus and Grafana showed how the system was performing.
 
-For anyone trying to replicate that setup, the experience is fragile and time-consuming. You have to:
+The researcher spent weeks getting the pieces to work well together. One detail stuck with me. The machine had become so busy that it was hard to take it offline to try another model.
 
-1. Manually match your local system hardware to the compiler flags used by the researcher.
-2. Figure out the correct context sizes, thread counts, and GPU offloading ratios.
-3. Keep track of dependency versions, Python virtual environments, and custom engine builds.
+That’s the job I want Bloc to take on. A lab should be able to run a private AI service on hardware it controls without needing someone to assemble and maintain that whole stack.
 
-For enterprises, this configuration mess is even more costly. Companies trying to host local AI models securely in their own offices or private data centers spend massive engineering hours building custom machine learning operations pipelines. They write bespoke wrappers and configuration scripts just to get stable, low-latency API endpoints for their internal applications. 
+## What we’re building first
 
-Local AI needs the equivalent of Hugging Face, but instead of hosting just the raw model weights, it needs to host the execution environments and configurations that make those weights run perfectly. 
+Bloc V2 is a ground-up rebuild, still in development. We’re starting with the teams responsible for private AI inside research institutions and companies. Here’s how I want that morning in the lab to go.
 
-That is why we built Bloc.
+**Before anyone connects**, Bloc Runtime checks the machine, configures an existing inference engine and sends a real request to the model. The administrator saves the working settings as a private recipe, with credentials kept separate. That recipe gives them a starting point when they need to reproduce the setup on another machine.
 
-### Bloc: The Hub for Local AI Recipes
+**When the batch job starts**, Bloc Management gives the administrator a view of who’s using the service and how long requests are waiting. Each person or application has its own credentials and limits. The lab can reserve room for chat while the document job keeps making progress.
 
-Bloc is designed to be the central registry for local AI runtimes. It is built to allow AI researchers, model optimizers, and systems engineers to package their highly tuned configurations into reproducible "recipes" that anyone can run in seconds.
+**When the queue keeps growing**, the administrator can approve a second machine. Bloc Mesh checks that it can run another copy of the model, tests it and starts distributing new requests across both machines. Everyone keeps using the same private address.
 
-Instead of writing instructions in a README file, a researcher can publish a verified YAML recipe to the Bloc registry. This recipe contains everything needed to run the model optimally:
+## How we’ll know it works
 
-* Pinned engine versions (such as specific builds of llama.cpp or vLLM).
-* Hardware-aware optimization parameters (such as flash attention flags, batch sizes, and memory limits).
-* The verified download locations for the model weights.
+We’ll run the same mix of chat and document requests on one machine, then add a second. We’ll measure how long people wait for the first word of a reply, how many documents finish per hour and how often requests fail.
 
-When an enterprise or developer wants to use that specific model configuration, they do not need to spend hours configuring their server. They simply run a single command to pull the recipe:
+The second machine should let the lab finish more work while keeping chat within the same response-time target and holding the error rate steady. Then we’ll disconnect it. New requests should still reach the first machine, and anyone whose work was interrupted should know what needs a retry.
 
-```bash
-bloc run creator-name/model-recipe
-```
+That’s the first test. The longer-term goal is for a team to add local AI capacity as easily as plugging in another appliance. We’re starting with the hardware people already own.
 
-### Bridging the Gap from Optimization to API
+[Explore the V2 design and roadmap](/project) or [read the V1 CLI documentation](/docs).
 
-By serving as a registry for local AI configurations, Bloc completely changes how models are run and consumed:
+---
 
-* **Instant API Generation:** The moment a recipe is run, Bloc launches the underlying runtime and exposes a standardized OpenAI-compatible API endpoint. Anyone on the network can immediately start querying the model without needing to understand the underlying hardware flags.
-* **Democratized Systems Engineering:** Expert systems engineers can spend their time fine-tuning a model for peak performance, unified memory usage, or multi-GPU environments. Once they upload the recipe, less technical developers can leverage those exact configurations instantly.
-* **Unified Registry for Runtimes:** Just as Hugging Face became the standard for sharing model architectures and weights, Bloc serves as the standard for sharing the execution layer. It bridges the gap between raw research and production-grade local deployments.
-
-The future of local AI depends on reproducibility and shared knowledge. By making optimized configurations portable, Bloc ensures that the best research and optimization techniques can be run by anyone, anywhere, in seconds.
+*Originally published May 31, 2026. Rewritten December 30, 2026 to explain the change in direction.*

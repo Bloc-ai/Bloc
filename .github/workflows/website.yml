@@ -1,0 +1,31 @@
+name: Website
+on:
+  push:
+    branches: [main, "preview/**"]
+    paths: ["hub/**", "CHANGELOG.md", ".github/workflows/website.yml"]
+  pull_request:
+    paths: ["hub/**", "CHANGELOG.md", ".github/workflows/website.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: hub
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: hub/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: node_modules/.bin/tsc --noEmit --incremental false
+      - name: Check production routes
+        run: bash scripts/check-website.sh

@@ -1,4 +1,5 @@
-import { MetadataRoute } from "next";
+import { absolute } from "@/lib/site";
+import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -8,10 +9,12 @@ export default function robots(): MetadataRoute.Robots {
       disallow: [
         "/api/",
         "/auth/",
-        "/onboarding/",
+        "/onboarding",
+        "/feed",
+        "/registry/submit",
         "/login",
       ],
     },
-    sitemap: "https://bloc-theta.vercel.app/sitemap.xml",
+    sitemap: absolute("/sitemap.xml"),
   };
 }
